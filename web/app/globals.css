@@ -1,0 +1,10 @@
+/* minimal */
+a { color: #0ea5e9; text-decoration: none; }
+a:hover { text-decoration: underline; }
+input, select, button, textarea { font: inherit; }
+.card {
+  background:white;border:1px solid #e5e7eb;border-radius:14px;padding:14px;display:flex;gap:12px;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 10px 16px rgba(0,0,0,.06); }
+.grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap:16px; }

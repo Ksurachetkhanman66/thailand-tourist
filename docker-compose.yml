@@ -1,0 +1,56 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: th_tour_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: touristdb
+      MYSQL_USER: tourist
+      MYSQL_PASSWORD: touristpass
+    ports:
+      - "127.0.0.1:3306:3306"   # ให้เข้าถึงเฉพาะเครื่องเรา
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/1_init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-prootpass"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: th_tour_pma
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: tourist
+      PMA_PASSWORD: touristpass
+    depends_on:
+      - mysql
+    ports:
+      - "8080:80"  # เปิดดูฐานข้อมูลที่ http://localhost:8080
+
+  api:
+    build: ./api
+    container_name: th_tour_api
+    env_file:
+      - ./api/.env.example
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+
+volumes:
+  mysql-data:
+
+  
+  web:
+    build: ./web
+    container_name: th_tour_web
+    environment:
+      - NEXT_PUBLIC_API_URL=http://api:5000
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
